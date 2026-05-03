@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Past Life Atlas</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#0f172a,#020617);
+  color: white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  margin:0;
+}
+.container {
+  width:90%;
+  max-width:900px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+.card {
+  background:#111827;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+input, textarea, select {
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  margin-bottom:15px;
+  border:none;
+  border-radius:8px;
+}
+button {
+  background:#8b5cf6;
+  color:white;
+  border:none;
+  padding:12px 20px;
+  border-radius:25px;
+  cursor:pointer;
+}
+button:hover {
+  background:#7c3aed;
+}
+.result-section {
+  margin-top:15px;
+}
+@media(max-width:768px){
+  .container {grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Past Life Atlas</h2>
+    <p>Enter your information to generate your symbolic soul reading.</p>
+
+    <label>Full Name</label>
+    <input type="text" id="name" placeholder="Keith Wade Hughes Jr">
+
+    <label>Birth Date</label>
+    <input type="date" id="birthdate">
+
+    <label>Birth Time</label>
+    <input type="time" id="birthtime">
+
+    <label>Birth City</label>
+    <input type="text" id="birthplace" placeholder="San Angelo, TX">
+
+    <label>Traits (comma separated)</label>
+    <input type="text" id="traits" placeholder="creative, intuitive, resilient">
+
+    <label>Select Your Symbol</label>
+    <select id="symbol">
+      <option value="key">Key</option>
+      <option value="star">Star</option>
+      <option value="wave">Wave</option>
+      <option value="flame">Flame</option>
+      <option value="wolf">Wolf</option>
+    </select>
+
+    <label>What's on your mind?</label>
+    <textarea id="focus" placeholder="Purpose, relationships, career..."></textarea>
+
+    <button onclick="generateReading()">Generate Reading</button>
+  </div>
+
+  <div class="card">
+    <h2>Your Reading</h2>
+    <div id="results">
+      <p>Your reading will appear here.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+function reduceNumber(num){
+  while(num > 9 && num !== 11 && num !== 22 && num !== 33){
+    num = num.toString().split('').reduce((a,b)=>a+parseInt(b),0)
+  }
+  return num
+}
+
+function calculateLifePath(date){
+  const digits = date.replaceAll('-','')
+  let total = digits.split('').reduce((a,b)=>a+parseInt(b),0)
+  return reduceNumber(total)
+}
+
+function calculateNameValue(name){
+  const alphabet = "abcdefghijklmnopqrstuvwxyz"
+  let total = 0
+
+  name.toLowerCase().replace(/[^a-z]/g,'').split('').forEach(letter=>{
+    total += alphabet.indexOf(letter)+1
+  })
+
+  return total
+}
+
+function calculateBirthTimeValue(time){
+  const parts = time.split(':')
+  return parseInt(parts[0]) + parseInt(parts[1])
+}
+
+function getSymbolMeaning(symbol){
+  const meanings = {
+    key: "unlocking hidden truths and sacred knowledge",
+    star: "cosmic destiny and leadership",
+    wave: "deep emotional transformation",
+    flame: "rebirth through destruction",
+    wolf: "independence and spiritual instinct"
+  }
+
+  return meanings[symbol]
+}
+
+function determineEra(score){
+  if(score < 200) return "Ancient Tribal Civilization"
+  if(score < 400) return "Classical Empire"
+  if(score < 600) return "Medieval Kingdom"
+  if(score < 800) return "Industrial Revolution"
+  return "Future Civilization"
+}
+
+function determineRole(lifePath){
+  const roles = {
+    1: "Warrior King",
+    2: "Diplomat",
+    3: "Messenger",
+    4: "Builder",
+    5: "Explorer",
+    6: "Healer",
+    7: "Mystic Scholar",
+    8: "Ruler",
+    9: "Spiritual Teacher",
+    11: "Visionary",
+    22: "Master Builder",
+    33: "Divine Teacher"
+  }
+
+  return roles[lifePath] || "Unknown Traveler"
+}
+
+function generatePastLifeName(score){
+  const first = ["Aurelian","Kael","Seraph","Orion","Ezra","Lucian"]
+  const last = ["Voss","Draven","Vale","Ashmoor","Hugor","Theron"]
+
+  return first[score % first.length] + " " + last[score % last.length]
+}
+
+function generateReading(){
+  const name = document.getElementById('name').value
+  const birthdate = document.getElementById('birthdate').value
+  const birthtime = document.getElementById('birthtime').value
+  const birthplace = document.getElementById('birthplace').value
+  const traits = document.getElementById('traits').value
+  const symbol = document.getElementById('symbol').value
+  const focus = document.getElementById('focus').value
+
+  if(!name || !birthdate || !birthtime){
+    alert("Please complete required fields")
+    return
+  }
+
+  const lifePath = calculateLifePath(birthdate)
+  const nameValue = calculateNameValue(name)
+  const timeValue = calculateBirthTimeValue(birthtime)
+  const symbolValue = symbol.length * 11
+
+  const zeroPointScore = lifePath * 10 + nameValue + timeValue + symbolValue
+
+  const era = determineEra(zeroPointScore)
+  const role = determineRole(lifePath)
+  const soulName = generatePastLifeName(zeroPointScore)
+
+  const story = `
+  In a previous symbolic lifetime, you were known as ${soulName}. 
+
+  You lived during the ${era} where you served as a ${role}. 
+
+  Your soul carried strong energy connected to ${getSymbolMeaning(symbol)}.
+
+  Your present traits (${traits}) suggest unfinished lessons around trust, purpose, and personal power.
+
+  Current focus: ${focus || "Your soul is seeking clarity."}
+
+  Your Zero Point Score is ${zeroPointScore}.
+
+  Message:
+  You are repeatedly called to unlock hidden truths and transform pain into purpose.
+  `
+
+  document.getElementById('results').innerHTML = `
+    <div class="result-section"><strong>Past Life Name:</strong> ${soulName}</div>
+    <div class="result-section"><strong>Life Path Number:</strong> ${lifePath}</div>
+    <div class="result-section"><strong>Past Era:</strong> ${era}</div>
+    <div class="result-section"><strong>Role:</strong> ${role}</div>
+    <div class="result-section"><strong>Zero Point Score:</strong> ${zeroPointScore}</div>
+    <div class="result-section"><strong>Reading:</strong><br><br>${story.replace(/\n/g,'<br>')}</div>
+  `
+}
+
+</script>
+
+</body>
+</html>
